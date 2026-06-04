@@ -1,13 +1,4 @@
-# SOC and Blue Team Case Studies - MZRA9
-
----
-
-### Language / Idioma
-Select your preferred language to view the documentation index:
-* [Version en Espanol](#version-en-espanol)
-* [English Version](#english-version)
-
----
+# SOC and Blue Team Case Studies - Romero Azucena Cristian Alejandro
 
 ## Version en Espanol
 
