@@ -1,6 +1,6 @@
 # SOC and Blue Team Case Studies - Romero Azucena Cristian Alejandro
 
-## Version en Espanol
+##Espanol
 
 Este repositorio contiene un conjunto de documentaciones tecnicas y analisis de incidentes reales enfocados en operaciones de Security Operations Center (SOC) L1 y defensa activa.
 
@@ -13,7 +13,7 @@ Reportes estructurados sobre la investigacion y clasificacion de campanas de rec
 
 ---
 
-## English Version
+##English
 
 This repository contains a collection of technical documentations and real-world incident analysis focused on Security Operations Center (SOC) L1 methodologies and blue team operations.
 
