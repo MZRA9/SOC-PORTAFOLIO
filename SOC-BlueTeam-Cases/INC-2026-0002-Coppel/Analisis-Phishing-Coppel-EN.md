@@ -1,8 +1,8 @@
-# Incident Analysis: Coppel Phishing Campaign
+# Incident Analysis: Coppel Phishing Campaign — Credential Harvesting
 
-**Case Origin:** Real phishing email received by a family member in a personal Gmail account (2026).
+**Case origin:** Real phishing email received by a family member on a personal Gmail account, 2026.
 
-A phishing campaign spoofing the identity of Coppel was detected. The email subject line generated urgency ("Crítico: Verifica Tus Datos Ahora" / "Critical: Verify Your Details Now"), but the actual email body offered a fake iPhone prize, redirecting the user through multiple domains to harvest personal details.
+A credential harvesting campaign was detected impersonating Coppel, a major Mexican retail chain. The subject line generated urgency while the body content offered a fake iPhone giveaway, redirecting victims through multiple domains to capture personal data.
 
 ---
 
@@ -11,68 +11,68 @@ A phishing campaign spoofing the identity of Coppel was detected. The email subj
 | Field | Detail |
 |---|---|
 | **Case ID** | INC-2026-0002 |
-| **Detection Date/Time (UTC)** | April 30, 2026 — 8:22 p.m. |
+| **Detection Date/Time (UTC)** | April 30, 2026 — 8:22 PM |
 | **Severity** | High |
 | **Category** | Phishing / Credential Harvesting |
 | **Classification** | True Positive |
 
 ---
 
-## Sender Information
+## Sender Analysis
 
 | Field | Detail |
 |---|---|
-| **Display Name** | Enviado por Coppel (Sent by Coppel) |
-| **FROM (Real)** | `sqzjpqf[@]xswrhvb.handala.com[.]ng` |
+| **Display Name** | Enviado por Coppel |
+| **Real FROM** | `sqzjpqf[@]xswrhvb.handala.com[.]ng` |
 | **Return-Path** | `sqzjpqf[@]xswrhvb.handala.com[.]ng` |
 | **Recipient** | `Maupig06[@]gmail.com` |
-| **Subject** | Crítico: Verifica Tus Datos Ahora (Critical: Verify Your Details Now) |
+| **Subject** | Crítico: Verifica Tus Datos Ahora |
 | **Delivery Vector** | Email (Gmail / Google) |
 
-> **Note:** The Display Name shows "Coppel" but the actual sender domain (`handala.com.ng`) has no relationship with the company. This is a spoofing technique used to build initial trust.
+> **Note:** Display Name shows "Coppel" but the real sender domain (`handala.com.ng`) has no relationship with the company — display name spoofing technique to increase credibility with users who do not inspect the full sender address.
 
 ---
 
-## MITRE ATT&CK Classification
+## MITRE ATT&CK Mapping
 
 | Phase | Tactic | Technique | Description |
 |---|---|---|---|
-| 1 | TA0001 - Initial Access | [T1566.002 - Spearphishing Link](https://attack.mitre.org/techniques/T1566/002/) | Email with a malicious link initiating a redirection chain |
-| 2 | TA0002 - Execution | [T1204.001 - User Execution: Malicious Link](https://attack.mitre.org/techniques/T1204/001/) | Credential harvesting requires user interaction with the link |
+| 1 | TA0001 - Initial Access | [T1566.002](https://attack.mitre.org/techniques/T1566/002/) Spearphishing Link | Email with malicious link initiating a multi-hop redirect chain |
+| 2 | TA0002 - Execution | [T1204.001](https://attack.mitre.org/techniques/T1204/001/) User Execution: Malicious Link | Credential harvesting requires the user to interact with the survey link |
 
 ---
 
 ## Attack Vector Analysis
 
-**Lure Type:** Credential Harvesting — the attacker combines false urgency in the subject line with a fake prize in the email body to maximize the click-through rate.
+**Lure type:** Credential Harvesting — the attacker combines a false urgency subject line with a fake prize body content to maximize click-through rates across different victim profiles.
 
-**Contradiction in Subject vs Body (Social Engineering):**
-- **Subject:** "Critical: Verify Your Details Now" — instills fear and urgency.
-- **Body:** Fake iPhone sweepstakes with survey — changes the hook once the email is opened.
+**Subject vs body contradiction (social engineering):**
+- **Subject:** "Crítico: Verifica Tus Datos Ahora" — urgency and fear trigger
+- **Real body content:** Fake iPhone giveaway survey — hook switches after the email is opened
 
-This technique aims to capture two types of victims: those who react to urgency, and those who react to prizes.
+This technique targets two distinct victim profiles simultaneously: those who respond to urgency and those who respond to rewards.
 
 ### Email Authentication
 
 | Control | Result | Observation |
 |---|---|---|
-| SPF | PASS | Valid for IP `54.38.79.213` — the attacker properly configured SPF on their malicious domain |
-| DKIM | PASS | Signed with domain `xswrhvb.handala.com.ng` |
-| DMARC | PASS | Passes because SPF and DKIM are aligned with the sender domain |
+| SPF | PASS | Valid for IP `54.38.79.213` — attacker configured SPF on their own malicious domain |
+| DKIM | PASS | Signed with `xswrhvb.handala.com.ng` |
+| DMARC | PASS | Passes because SPF and DKIM are consistent with the attacker domain |
 
-> **Operational Lesson:** An SPF/DKIM/DMARC PASS does not guarantee legitimacy. The attacker successfully configured authentication for their domain. The domain analysis remains the key indicator.
+> **Operative lesson:** SPF/DKIM/DMARC PASS does not guarantee legitimacy. The attacker correctly configured authentication for their malicious domain. Real sender domain analysis is the determining control.
 
-### Redirection Chain (Defanged URLs)
+### Redirect Chain (Defanged URLs)
 
 | Step | URL | Function |
 |---|---|---|
-| 1 | `sqzjpqf[@]xswrhvb.handala.com[.]ng` | Sender Domain |
-| 2 | `hxxp://handalal.co[.]uk` | First Redirection |
-| 3 | `hxxps://ictussequela[.]shop` | Fake Survey Landing Page |
-| 4a | `hxxps://quantumcommercemarketing[.]world` | Final Destination (Rotation A) — credential harvesting |
-| 4b | `hxxps://hypnosisflash[.]shop` | Final Destination (Rotation B) — active backup domain |
+| 1 | `sqzjpqf[@]xswrhvb.handala.com[.]ng` | Sender domain |
+| 2 | `hxxp://handalal.co[.]uk` | First redirect hop |
+| 3 | `hxxps://ictussequela[.]shop` | Fake survey page |
+| 4a | `hxxps://quantumcommercemarketing[.]world` | Final destination A — personal data capture |
+| 4b | `hxxps://hypnosisflash[.]shop` | Final destination B — active rotation domain |
 
-> **Finding:** Double clicking the link revealed active domain rotation at the destination level. This indicates infrastructure designed to maintain operational resilience if one of the domains is blocked.
+> **Key finding:** Accessing the same phishing link twice yielded two different final destinations, confirming active domain rotation. Single-domain blocking is operationally insufficient — all rotation domains must be added to blocklists simultaneously.
 
 ---
 
@@ -80,9 +80,9 @@ This technique aims to capture two types of victims: those who react to urgency,
 
 | Field | Detail |
 |---|---|
-| **Did the user interact?** | No |
-| **Post-compromise activity** | Not applicable |
-| **Data at risk** | Credentials and personal details (if user had interacted) |
+| **User interaction** | None |
+| **Post-compromise activity** | N/A |
+| **Data at risk** | Credentials and personal data (had the user interacted) |
 
 ---
 
@@ -90,80 +90,68 @@ This technique aims to capture two types of victims: those who react to urgency,
 
 ### Domain: `handalal.co[.]uk`
 
-**Tool: WHOIS**
-
 | Field | Detail |
 |---|---|
 | **IP** | `151.115.80.11` |
-| **Extension** | `.co.uk` |
-| **Registrant** | Private WHOIS active |
-| **Creation Date** | 2023-08-26 |
-| **Expiration Date** | 2026-08-26 |
-| **Last Updated** | 2025-08-30 |
+| **Owner** | Not publicly visible — WHOIS privacy active |
+| **Created** | 2023-08-26 |
+| **Expires** | 2026-08-26 |
 | **DNS Servers** | `ns1.dyna-ns.net` / `ns2.dyna-ns.net` |
 
-> **Observation:** Using dynamic DNS (`dyna-ns.net`) is a common tactic in malicious infrastructure. It allows rapid IP changes to evade IP-based blocking.
+> **Observation:** Dynamic DNS (`dyna-ns.net`) is a common tactic in malicious infrastructure — it allows rapid IP destination changes to evade IP-based blocking.
 
-**Tool: VirusTotal**
-
-- **Consensus:** Multiple engines (BitDefender, Fortinet, Sophos, Webroot) classify the URL as phishing/malicious.
-- **Discrepancies:** Some engines report it as `malware`, others as `suspicious`. This may be due to different signatures or heuristic interpretations of the landing page.
-- **Implication:** Evidence confirms an active campaign with credential harvesting intent.
-
----
+**VirusTotal consensus:** Multiple engines (BitDefender, Fortinet, Sophos, Webroot) flag as phishing/malicious. Divergent results (malware vs suspicious) may indicate payload variants interpreted differently across engines.
 
 ### Domain: `quantumcommercemarketing[.]world`
-
-**Tool: WHOIS + osintdomain.com**
 
 | Field | Detail |
 |---|---|
 | **Primary IP** | `172.67.223.152` — belongs to Cloudflare (CDN/proxy) |
-| **Real IP Detected** | `104.21.51.65` (identified via osintdomain.com) |
+| **Real IP detected** | `104.21.51.65` (obtained via osintdomain.com) |
 
-> **Observation:** Using Cloudflare hides the real backend IP address, complicating takedown efforts. The real IP `104.21.51.65` detected via OSINT tools is the closest indicator to the origin host.
+> **Observation:** Cloudflare reverse proxy conceals the real origin server, complicating attribution. The IP `104.21.51.65` is the closest indicator to the real server. This pattern is common in phishing campaigns seeking greater operational resilience.
 
 ---
 
-## Indicators of Compromise (IoCs)
+## Indicators of Compromise (IOCs)
 
 | Type | Value | Role |
 |---|---|---|
-| IPv4 | `54.38.79.213` | Originating email server IP |
-| IPv4 | `151.115.80.11` | IP associated with `handalal.co.uk` |
+| IPv4 | `54.38.79.213` | Origin IP of sending server |
+| IPv4 | `151.115.80.11` | IP of `handalal.co.uk` |
 | IPv4 | `104.21.51.65` | Real IP behind Cloudflare (`quantumcommercemarketing.world`) |
-| Domain | `handala.com[.]ng` | Spoofed sender domain |
-| Domain | `handalal.co[.]uk` | First redirection hop |
-| Domain | `ictussequela[.]shop` | Fake survey landing page |
-| Domain | `quantumcommercemarketing[.]world` | Final landing page (Rotation A) |
-| Domain | `hypnosisflash[.]shop` | Final landing page (Rotation B) |
+| Domain | `handala.com[.]ng` | Fake sender domain |
+| Domain | `handalal.co[.]uk` | First redirect hop |
+| Domain | `ictussequela[.]shop` | Fake survey page |
+| Domain | `quantumcommercemarketing[.]world` | Final destination A — data capture |
+| Domain | `hypnosisflash[.]shop` | Final destination B — active rotation |
 
 ---
 
 ## Containment & Remediation Actions
 
-- [x] Block originating IP `54.38.79.213` at the email gateway
-- [x] Block domain `handala.com.ng` at the email gateway and web proxy
-- [x] Block domain `handalal.co.uk` at the email gateway and web proxy
-- [ ] Block domain `ictussequela.shop` in DNS and web firewalls
-- [ ] Block domain `quantumcommercemarketing.world` in DNS and web firewalls
-- [ ] Block domain `hypnosisflash.shop` in DNS and web firewalls
+- [x] Block origin IP `54.38.79.213` at email gateway
+- [x] Block domain `handala.com.ng` at email gateway and proxy
+- [x] Block domain `handalal.co.uk` at email gateway and proxy
+- [ ] Block domain `ictussequela.shop` at proxy/DNS/firewall
+- [ ] Block domain `quantumcommercemarketing.world` at proxy/DNS/firewall
+- [ ] Block domain `hypnosisflash.shop` at proxy/DNS/firewall
 - [ ] Report campaign to CERT-MX
-- [ ] Alert users regarding the active campaign
+- [ ] Alert other users who may have received the same campaign
 
 ---
 
 ## Analyst Notes
 
-The email subject line instills urgency ("Critical: Verify Your Details Now"), but the email body presents a fake iPhone sweepstakes. This intentional mismatch seeks to attract different victim profiles (those motivated by fear and those motivated by reward) with a single message.
+The subject/body contradiction (urgency vs reward) is an intentional dual-hook technique designed to capture two distinct victim profiles with a single message.
 
-The display name indicates "Coppel", but the actual sender address (`xswrhvb.handala.com.ng`) is unrelated to the firm. This is an identity spoofing technique that relies on users not checking the sender's full address.
+The display name shows "Coppel" but the real sender domain (`xswrhvb.handala.com.ng`) has no relationship with the company — display name spoofing targets users who do not inspect the full sender address.
 
-The three-hop redirection chain (handalal → ictussequela → destination) and Cloudflare proxy obfuscation at the final hop indicate a deliberate design to hinder blocking and takedown tracking.
+The 3-hop redirect chain combined with Cloudflare as a reverse proxy on the final destination indicates infrastructure deliberately engineered to resist blocking and attribution.
 
-The final landing page rotates between `quantumcommercemarketing[.]world` and `hypnosisflash[.]shop`. This shows dynamic destination rotation, a technique used to maintain campaign uptime even if one of the landing domains is blocked. Triage blocking must include both domains.
+Active domain rotation between `quantumcommercemarketing[.]world` and `hypnosisflash[.]shop` was confirmed by accessing the same link twice. Blocking a single destination domain is operationally insufficient — both must be added to blocklists simultaneously.
 
 ---
 
 *Analyst: Cristian Alejandro Romero Azucena | SOC Analyst L1*
-*Report Date: April — May 2026*
+*Report date: April — May 2026*

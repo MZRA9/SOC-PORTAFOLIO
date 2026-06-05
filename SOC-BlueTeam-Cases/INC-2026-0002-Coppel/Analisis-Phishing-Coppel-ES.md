@@ -1,6 +1,6 @@
 # Análisis de Incidente: Campaña de Phishing Coppel
 
-**Origen del caso:** Correo phishing real recibido por familiar en cuenta Gmail personal (2026).
+**Origen del caso:** Correo phishing real recibido por familiar en cuenta Gmail personal, 2026.
 
 Se detectó una campaña de phishing que suplanta la identidad de Coppel. El asunto del correo generaba urgencia ("Crítico: Verifica Tus Datos Ahora") pero el contenido real ofrecía un supuesto iPhone como premio, redirigiendo al usuario a través de múltiples dominios para capturar sus datos personales.
 
@@ -29,7 +29,7 @@ Se detectó una campaña de phishing que suplanta la identidad de Coppel. El asu
 | **Asunto** | Crítico: Verifica Tus Datos Ahora |
 | **Vector de Entrega** | Email (Gmail / Google) |
 
-> **Nota:** El Display Name muestra "Coppel" pero el dominio real del remitente (`handala.com.ng`) no tiene ninguna relación con la empresa. Técnica de suplantación de identidad para aumentar credibilidad.
+> **Nota:** El Display Name muestra "Coppel" pero el dominio real del remitente (`handala.com.ng`) no tiene ninguna relación con la empresa — técnica de suplantación de Display Name para usuarios que no revisan el remitente completo.
 
 ---
 
@@ -37,8 +37,8 @@ Se detectó una campaña de phishing que suplanta la identidad de Coppel. El asu
 
 | Fase | Táctica | Técnica | Descripción |
 |---|---|---|---|
-| 1 | TA0001 - Initial Access | [T1566.002 - Spearphishing Link](https://attack.mitre.org/techniques/T1566/002/) | Correo con enlace malicioso que inicia cadena de redirección |
-| 2 | TA0002 - Execution | [T1204.001 - User Execution: Malicious Link](https://attack.mitre.org/techniques/T1204/001/) | El credential harvesting requiere que el usuario interactúe con el enlace |
+| 1 | TA0001 - Initial Access | [T1566.002](https://attack.mitre.org/techniques/T1566/002/) Spearphishing Link | Correo con enlace malicioso que inicia cadena de redirección |
+| 2 | TA0002 - Execution | [T1204.001](https://attack.mitre.org/techniques/T1204/001/) User Execution: Malicious Link | El credential harvesting requiere que el usuario interactúe con el enlace |
 
 ---
 
@@ -72,7 +72,7 @@ Esta técnica busca capturar dos perfiles de víctima: quienes responden a urgen
 | 4a | `hxxps://quantumcommercemarketing[.]world` | Destino final (rotación A) — captura de datos personales |
 | 4b | `hxxps://hypnosisflash[.]shop` | Destino final (rotación B) — dominio alternativo activo |
 
-> **Hallazgo:** Al acceder dos veces al mismo enlace se observó rotación de dominio en el destino final. Indica infraestructura diseñada para mantener la campaña operativa si uno de los dominios es bloqueado.
+> **Hallazgo:** Al acceder dos veces al mismo enlace se observó rotación de dominio en el destino final. Indica infraestructura diseñada para mantener la campaña operativa si uno de los dominios es bloqueado. El bloqueo de un solo dominio de destino no es suficiente.
 
 ---
 
@@ -90,38 +90,26 @@ Esta técnica busca capturar dos perfiles de víctima: quienes responden a urgen
 
 ### Dominio: `handalal.co[.]uk`
 
-**Herramienta: WHOIS**
-
 | Campo | Detalle |
 |---|---|
 | **IP** | `151.115.80.11` |
-| **Extensión** | `.co.uk` |
 | **Propietario** | No visible públicamente (privacidad WHOIS activa) |
 | **Fecha de Creación** | 2023-08-26 |
 | **Fecha de Expiración** | 2026-08-26 |
-| **Última Actualización** | 2025-08-30 |
 | **Servidores DNS** | `ns1.dyna-ns.net` / `ns2.dyna-ns.net` |
 
 > **Observación:** El uso de DNS dinámico (`dyna-ns.net`) es una táctica común en infraestructura maliciosa — permite cambiar la IP destino rápidamente para evadir bloqueos por IP.
 
-**Herramienta: VirusTotal**
-
-- **Consenso:** Múltiples motores (BitDefender, Fortinet, Sophos, Webroot) lo marcan como phishing/malicious.
-- **Divergencias:** Algunos motores reportan `malware`, otros `suspicious`. Esto puede indicar variantes del payload o empaquetado que distintos motores interpretan de forma diferente.
-- **Implicación:** La evidencia confirma campaña activa de phishing con objetivo de credential harvesting o fraude de pagos.
-
----
+**VirusTotal:** Múltiples motores (BitDefender, Fortinet, Sophos, Webroot) lo marcan como phishing/malicious. Las divergencias entre motores (malware vs suspicious) pueden indicar variantes del payload interpretadas de forma diferente.
 
 ### Dominio: `quantumcommercemarketing[.]world`
-
-**Herramienta: WHOIS + osintdomain.com**
 
 | Campo | Detalle |
 |---|---|
 | **IP principal** | `172.67.223.152` — pertenece a Cloudflare (CDN/proxy) |
 | **IP real detectada** | `104.21.51.65` (detectada vía osintdomain.com) |
 
-> **Observación:** El uso de Cloudflare como proxy oculta la IP real del servidor de origen, dificultando la atribución. La IP `104.21.51.65` obtenida por herramienta OSINT es el indicador más cercano al servidor real. Este patrón es frecuente en campañas de phishing que buscan mayor resiliencia operativa.
+> **Observación:** El uso de Cloudflare como proxy oculta la IP real del servidor de origen, dificultando la atribución. La IP `104.21.51.65` es el indicador más cercano al servidor real. Este patrón es frecuente en campañas de phishing que buscan mayor resiliencia operativa.
 
 ---
 
@@ -155,13 +143,13 @@ Esta técnica busca capturar dos perfiles de víctima: quienes responden a urgen
 
 ## Notas del Analista
 
-El asunto del correo genera urgencia ("Crítico: Verifica Tus Datos Ahora") pero al abrirlo el contenido cambia completamente al gancho de un sorteo de iPhone. Esta contradicción intencional busca capturar distintos perfiles de víctima con un solo mensaje.
+La contradicción asunto/contenido (urgencia vs premio) es una técnica intencional de doble gancho diseñada para capturar distintos perfiles de víctima con un solo mensaje.
 
 El encabezado muestra "Enviado por Coppel" pero el dominio real (`xswrhvb.handala.com.ng`) no tiene ninguna relación con la empresa — técnica de suplantación de Display Name para usuarios que no revisan el remitente completo.
 
-La cadena de redirección de tres saltos (handalal → ictussequela → destino final) y el uso de Cloudflare como proxy en el destino final indican infraestructura deliberadamente diseñada para dificultar el bloqueo y la atribución.
+La cadena de redirección de tres saltos y el uso de Cloudflare como proxy en el destino final indican infraestructura deliberadamente diseñada para dificultar el bloqueo y la atribución.
 
-Al acceder dos veces al enlace con la encuesta falsa se observó que el destino final rota entre `quantumcommercemarketing[.]world` y `hypnosisflash[.]shop`. Esto indica infraestructura con rotación de dominios activa — técnica usada para mantener la campaña operativa aunque uno de los dominios sea bloqueado. El bloqueo de un solo dominio de destino no es suficiente; ambos deben agregarse a la blocklist.
+Al acceder dos veces al enlace se observó rotación entre `quantumcommercemarketing[.]world` y `hypnosisflash[.]shop`. El bloqueo de un solo dominio de destino no es operacionalmente suficiente — ambos deben agregarse a la blocklist de forma simultánea.
 
 ---
 

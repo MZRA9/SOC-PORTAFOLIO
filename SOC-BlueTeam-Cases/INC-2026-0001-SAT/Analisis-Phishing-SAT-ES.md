@@ -1,26 +1,26 @@
-# 🚨 Análisis de Incidente: Campaña de Phishing SAT (IPN)
+# Análisis de Incidente: Campaña de Phishing SAT (IPN)
 
-**Origen del caso:** Correo phishing real dirigido a cuenta institucional del Instituto Politécnico Nacional (IPN), 2025.
+**Origen del caso:** Correo phishing real dirigido a cuenta institucional del Instituto Politécnico Nacional (IPN), 2026.
 
 Se detectó una campaña de phishing dirigida a estudiantes que suplantaba la identidad del SAT. El objetivo era engañar a la víctima para descargar supuestos "complementos de seguridad actualizados" para el navegador.
 
 ---
 
-## 📋 Información General del Incidente
+## Información General del Incidente
 
 | Campo | Detalle |
 |---|---|
 | **ID del Caso** | INC-2026-0001 |
 | **Fecha de Detección** | 15 de Mayo, 2026 |
-| **Severidad** | 🔴 Alta |
+| **Severidad** | Alta |
 | **Categoría** | Phishing / Malware Delivery |
 | **Técnica MITRE ATT&CK** | [T1566.002 - Spearphishing Link](https://attack.mitre.org/techniques/T1566/002/) |
 | **Técnica adicional** | [T1204.001 - User Execution: Malicious Link](https://attack.mitre.org/techniques/T1204/001/) |
-| **Clasificación** | ✅ Verdadero Positivo |
+| **Clasificación** | Verdadero Positivo |
 
 ---
 
-## 📧 Información del Remitente
+## Información del Remitente
 
 | Campo | Detalle |
 |---|---|
@@ -28,7 +28,7 @@ Se detectó una campaña de phishing dirigida a estudiantes que suplantaba la id
 | **FROM (Real)** | `noreplay[@]machiningandsolutions.com` |
 | **Ruta de Retorno** | `machiningandsolutions.com` |
 | **IP de Origen** | `209.172.40.232` |
-| **Autenticación de Correo** | SPF ✅ / DKIM ✅ / DMARC ✅ / CompAuth ✅ |
+| **Autenticación de Correo** | SPF PASS / DKIM PASS / DMARC PASS / CompAuth PASS |
 | **Nota sobre autenticación** | Pasar SPF/DKIM/DMARC **no garantiza legitimidad** — el atacante configuró correctamente su propio dominio falso |
 | **URL Phishing (defangeada)** | `hxxps://link.mailingneubox[.]com/c/443/54b94438ba270d459d4180f56d6f9fa6d06168d621fb0fcaaed75821f15fd0329f0c9baed33abfd6` |
 | **Dominio Investigado** | `hxxps://link.mailingneubox[.]com` |
@@ -36,7 +36,7 @@ Se detectó una campaña de phishing dirigida a estudiantes que suplantaba la id
 
 ---
 
-## 🎯 Clasificación MITRE ATT&CK
+## Clasificación MITRE ATT&CK
 
 | Fase | Táctica | Técnica | Descripción |
 |---|---|---|---|
@@ -45,7 +45,7 @@ Se detectó una campaña de phishing dirigida a estudiantes que suplantaba la id
 
 ---
 
-## 🔍 Indicadores de Compromiso (IoCs)
+## Indicadores de Compromiso (IoCs)
 
 | Tipo | Valor | Rol |
 |---|---|---|
@@ -56,7 +56,7 @@ Se detectó una campaña de phishing dirigida a estudiantes que suplantaba la id
 
 ---
 
-## ⚠️ Análisis de Evasión
+## Análisis de Evasión
 
 El atacante empleó las siguientes técnicas para evadir controles:
 
@@ -66,7 +66,7 @@ El atacante empleó las siguientes técnicas para evadir controles:
 
 ---
 
-## ✅ Recomendaciones y Acciones
+## Recomendaciones y Acciones
 
 - [ ] Bloquear IP de origen `209.172.40.232` en el gateway de correo
 - [ ] Bloquear dominio `machiningandsolutions.com` en email gateway y proxy
@@ -77,11 +77,11 @@ El atacante empleó las siguientes técnicas para evadir controles:
 
 ---
 
-## 📝 Notas del Analista
+## Notas del Analista
 
 > **Cuenta afectada:** Cuenta institucional `@ipn.mx` — el ataque fue dirigido específicamente a la comunidad estudiantil del IPN.
 >
-> **Señal clave de phishing:** A pesar de que SPF, DKIM y DMARC reportan `PASS`, el dominio del remitente (`machiningandsolutions.com`) no tiene ninguna relación con el SAT. La verificación del dominio real del remitente es el control más efectivo en este caso.
+> **Señal clave de phishing:** A pesar de que SPF, DKIM y DMARC reportan PASS, el dominio del remitente (`machiningandsolutions.com`) no tiene ninguna relación con el SAT. La verificación del dominio real del remitente es el control más efectivo en este caso.
 >
 > **Lección operativa:** En 2025-2026 es común que atacantes configuren correctamente la autenticación de sus dominios falsos para evadir filtros. El análisis del header completo y la reputación del dominio son pasos obligatorios en el triage de phishing.
 
