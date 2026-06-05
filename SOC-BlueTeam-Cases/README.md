@@ -1,19 +1,17 @@
-# 📁 SOC Blue Team Cases
+# SOC Blue Team Cases
 
-This folder houses detailed incident analysis reports compiled as a SOC Analyst L1. The cases document real phishing campaigns investigated, analyzing the email headers, authentication methods (SPF, DKIM, DMARC), redirection chains, OSINT results on target domains, and remediation guidelines.
+Este folder contiene reportes de análisis de incidentes realizados como SOC Analyst L1. Los casos documentan campañas reales de phishing, analizando cabeceras de correo, métodos de autenticación (SPF, DKIM, DMARC), cadenas de redirección, resultados OSINT y guías de remediación.
 
----
+## Case Directory
 
-## 🔍 Case Directory
+### [INC-2026-0001] SAT Phishing Campaign (IPN)
+* **Descripción:** Campaña de spearphishing que suplanta al SAT, dirigida a estudiantes del IPN para entregar plugins falsos.
+* **Reportes:**
+  * [Versión en Español](INC-2026-0001-SAT/Analisis-Phishing-SAT-ES.md)
+  * [Versión en Inglés](INC-2026-0001-SAT/Analisis-Phishing-SAT-EN.md)
 
-### 🚨 [INC-2026-0001] SAT Phishing Campaign (IPN)
-* **Description:** A spearphishing campaign spoofing Mexico's Tax Administration Service (SAT) targeting students of the Instituto Politécnico Nacional (IPN) to deliver fake security plugins.
-* **Reports:**
-  * 🇪🇸 [Spanish Version (ES)](INC-2026-0001-SAT/Analisis-Phishing-SAT-ES.md)
-  * 🇬🇧 [English Version (EN)](INC-2026-0001-SAT/Analisis-Phishing-SAT-EN.md)
-
-### 🛍️ [INC-2026-0002] Coppel Phishing Campaign
-* **Description:** A credential harvesting campaign masquerading as Coppel, utilizing subject-body mismatch lures (account verification urgency vs. fake iPhone sweeps) and dynamic landing page rotation.
-* **Reports:**
-  * 🇪🇸 [Spanish Version (ES)](INC-2026-0002-Coppel/Analisis-Phishing-Coppel-ES.md)
-  * 🇬🇧 [English Version (EN)](INC-2026-0002-Coppel/Analisis-Phishing-Coppel-EN.md)
+### [INC-2026-0002] Coppel Phishing Campaign
+* **Descripción:** Campaña de robo de credenciales que suplanta a Coppel, usando señuelos de verificación de cuenta y sorteos falsos de iPhone con rotación dinámica de páginas.
+* **Reportes:**
+  * [Versión en Español](INC-2026-0002-Coppel/Analisis-Phishing-Coppel-ES.md)
+  * [Versión en Inglés](INC-2026-0002-Coppel/Analisis-Phishing-Coppel-EN.md)
