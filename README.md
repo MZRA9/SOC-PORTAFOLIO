@@ -29,7 +29,7 @@ Structured incident reports covering real-world credential harvesting and malwar
 - Full IOC extraction: origin IP, sender domain, phishing redirect domain
 - Complete MITRE ATT&CK mapping: Initial Access (T1566.002) and Execution (T1204.001)
 
-[Ver reporte completo / View full report](./Analisis-Phishing-SAT.md)
+[Ver reporte completo / View full report (ES)](./SOC-BlueTeam-Cases/INC-2026-0001-SAT/Analisis-Phishing-SAT-ES.md) | [English Version (EN)](./SOC-BlueTeam-Cases/INC-2026-0001-SAT/Analisis-Phishing-SAT-EN.md)
 
 ---
 
@@ -43,7 +43,7 @@ Structured incident reports covering real-world credential harvesting and malwar
 - Dynamic DNS (dyna-ns.net) on redirect infrastructure — enables rapid IP rotation to evade IP-based blocking
 - 8 IOCs extracted and documented: 3 IPs, 5 domains
 
-[Ver reporte completo / View full report](./Analisis-Phishing-Coppel.md)
+[Ver reporte completo / View full report (ES)](./SOC-BlueTeam-Cases/INC-2026-0002-Coppel/Analisis-Phishing-Coppel-ES.md) | [English Version (EN)](./SOC-BlueTeam-Cases/INC-2026-0002-Coppel/Analisis-Phishing-Coppel-EN.md)
 
 ---
 
