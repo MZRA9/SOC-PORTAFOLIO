@@ -1,18 +1,69 @@
-# SOC and Blue Team Case Studies - Romero Azucena Cristian Alejandro
+# SOC & Blue Team Case Studies
+### Cristian Alejandro Romero Azucena | SOC Analyst L1
 
-
-## Español
-
-#### 1. Analisis de Incidentes de Phishing y Spearphishing
-Reportes estructurados sobre la investigacion y clasificacion de campanas reales de recoleccion de credenciales.
-* Caso de Estudio - Incidente del SAT: Analisis de encabezados de correo (headers), extraccion de indicadores de compromiso (IoCs) y mapeo de tacticas utilizando el framework MITRE ATT&CK (T1566.002).
-* Caso de Estudio - Campana de Phishing de Coppel: Investigacion de infraestructura maliciosa, analisis de typosquatting de dominios y deteccion de vectores de ataque.
+Repositorio de análisis técnicos de incidentes reales de seguridad, documentados siguiendo metodologías profesionales de respuesta a incidentes. Todos los casos son verdaderos positivos detectados en entornos reales — no laboratorios simulados.
 
 ---
 
-## ENGLISH
+## Analyst Profile
 
-#### 1. Phishing and Spearphishing Incident Analysis
-Structured reports regarding the investigation and triage of real-world credential harvesting campaigns.
-* Case Study - SAT Incident Analysis: Email header analysis, Indicator of Compromise (IoC) extraction, and tactical mapping using the MITRE ATT&CK framework (T1566.002).
-* Case Study - Coppel Phishing Campaign: Investigation of malicious infrastructure, domain typosquatting analysis, and attack vector detection.
+- Fortinet Certified Fundamentals (FCF) — Cybersecurity
+- BTL1 — Security Blue Team Level 1 (in progress)
+- Specialization: Phishing triage, IOC extraction, MITRE ATT&CK mapping
+- GitHub: github.com/MZRA9 | Email: cr1st14n1807@gmail.com
+
+---
+
+## 1. Phishing & Spearphishing Incident Analysis / Análisis de Incidentes de Phishing
+
+Structured incident reports covering real-world credential harvesting and malware delivery campaigns, including full email header analysis, IOC extraction, MITRE ATT&CK TTP mapping, and SOC-ready escalation documentation.
+
+---
+
+### INC-2026-0001 — SAT Phishing Campaign targeting IPN institutional accounts
+**Severity:** High | **Classification:** True Positive | **Technique:** T1566.002, T1204.001
+
+**Key findings:**
+- Attacker configured SPF/DKIM/DMARC correctly on malicious domain to bypass email gateway filters — authentication pass status used as evasion technique
+- Typosquatting on sender address: `noreplay` instead of `noreply` to evade exact-match filtering rules
+- Full IOC extraction: origin IP, sender domain, phishing redirect domain
+- Complete MITRE ATT&CK mapping: Initial Access (T1566.002) and Execution (T1204.001)
+
+[Ver reporte completo / View full report](./Analisis-Phishing-SAT.md)
+
+---
+
+### INC-2026-0002 — Coppel Brand Impersonation — Credential Harvesting Campaign
+**Severity:** High | **Classification:** True Positive | **Technique:** T1566.002, T1204.001
+
+**Key findings:**
+- Dual social engineering: urgency-based subject line combined with reward-based body content — designed to capture two distinct victim profiles with a single message
+- 3-hop redirect chain with active domain rotation between two final destinations — single-domain blocking is insufficient
+- Cloudflare used as reverse proxy to conceal real server infrastructure; real origin IP obtained via OSINT tooling
+- Dynamic DNS (dyna-ns.net) on redirect infrastructure — enables rapid IP rotation to evade IP-based blocking
+- 8 IOCs extracted and documented: 3 IPs, 5 domains
+
+[Ver reporte completo / View full report](./Analisis-Phishing-Coppel.md)
+
+---
+
+## Methodology / Metodología
+
+Each report follows a structured SOC incident analysis format:
+
+1. Incident classification and severity rating
+2. Sender and email header analysis
+3. MITRE ATT&CK TTP mapping
+4. IOC extraction and documentation
+5. OSINT investigation of attacker infrastructure
+6. Containment and remediation recommendations
+
+---
+
+## Tools Used
+
+- Email header analysis: manual inspection + MXToolbox
+- Domain intelligence: WHOIS, osintdomain.com
+- Threat reputation: VirusTotal
+- Framework: MITRE ATT&CK
+- URL defanging applied to all malicious indicators per industry standard
