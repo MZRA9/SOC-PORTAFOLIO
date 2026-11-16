@@ -47,6 +47,23 @@ Structured incident reports covering real-world credential harvesting and malwar
 
 ---
 
+## 2. SOC Detection & Engineering Lab / Laboratorio de Detección e Implementación SIEM
+
+Documentación técnica del despliegue, arquitectura y ejercicios prácticos de detección utilizando **Wazuh SIEM & XDR** en entornos híbridos (Docker + Windows 11 Endpoint).
+
+### LAB-0001 — Wazuh SIEM & XDR: Endpoint Telemetry, FIM & CIS Hardening
+**Domain:** Security Monitoring, Threat Hunting & Compliance | **Stack:** Wazuh 4.14, OpenSearch, Docker, Windows EventChannel
+
+**Key capabilities:**
+- **Real-Time FIM (Syscheck):** Monitoreo activo de persistencia en la carpeta Startup de Windows (`T1547.001`), capturando adición, modificación y hashes criptográficos (MD5/SHA256).
+- **Authentication Triage (Event ID 4625):** Detección y análisis de intentos de fuerza bruta (`T1110`) correlacionando origen, usuario y activo atacado.
+- **CIS Benchmark Hardening (SCA):** Auditoría automatizada de directivas de seguridad para reducción de superficie de ataque.
+- **Resource Automation:** Scripts automatizados para inicio, apagado y gestión de memoria RAM para laboratorios locales.
+
+[Ver documentación técnica del laboratorio](./SOC-BlueTeam-Cases/LAB-0001-Wazuh-SIEM-XDR/README.md)
+
+---
+
 ## Methodology / Metodología
 
 Each report follows a structured SOC incident analysis format:
