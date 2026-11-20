@@ -1,109 +1,74 @@
-# SOC Home Lab: Wazuh SIEM & XDR Implementation
-### End-to-End Log Pipeline, Endpoint Telemetry, Triage & CIS Hardening Assessment
-**Analyst:** Cristian Alejandro Romero Azucena | Junior SOC Analyst  
-**Architecture:** Single-Node Distributed Stack (Docker Engine + Windows 11 Enterprise Agent)
+# Mi Laboratorio SOC con Wazuh
+
+**Por:** Cristian Romero | Estudiante de Técnico en Informática (IPN) aprendiendo análisis SOC L1  
+**Entorno:** Wazuh en Docker sobre Windows 11
 
 ---
 
-## 📌 Executive Summary / Resumen Ejecutivo
+## Qué hice
 
-Este proyecto documenta el diseño, despliegue, configuración y casos de uso prácticos de un laboratorio de operaciones defensivas (**SOC Lab**) basado en **Wazuh 4.14 (SIEM/XDR)**.
+Monté este laboratorio en mi propia compu para practicar lo básico de un analista SOC L1: recolectar logs de Windows, ver alertas en tiempo real, entender eventos de accesos fallidos y revisar qué tan segura o vulnerable está mi máquina según las guías CIS.
 
-El objetivo principal es simular la postura de monitoreo y detección de un entorno corporativo moderno:
-1. **Recolección Centralizada de Telemetría:** Eventos de auditoría de Windows (`Security.evtx`, `System`, `Application`) y logs de integridad.
-2. **Detección y Triage en Tiempo Real:** Detección de intentos de acceso fallidos y ataques de fuerza bruta (**Windows Event ID 4625** / **Rule ID 60122**).
-3. **Mapeo MITRE ATT&CK:** Clasificación automática de eventos bajo las matrices de tácticas y técnicas adversarias.
-4. **Evaluación de Cumplimiento y Hardening (SCA):** Auditoría continua del sistema contra los estándares **CIS Microsoft Windows Benchmark**.
+En lugar de quedarme solo con teoría de la escuela, quise ensuciarme las manos instalando Wazuh, conectando mi máquina como agente y analizando eventos reales.
 
 ---
 
-## 🏛️ Arquitectura del Laboratorio / Lab Architecture
+## Cómo lo monté
 
-El laboratorio implementa el stack completo desacoplado mediante contenedores optimizados en Linux (WSL2 / Docker Desktop) comunicándose con agentes en hosts físicos y virtuales.
+Uso **Wazuh 4.14** corriendo en contenedores con **Docker** (WSL2 en Windows 11):
 
-```mermaid
-flowchart TD
-    subgraph Monitored_Endpoints ["Monitored Endpoints"]
-        A["Windows 11 Endpoint\n(Agent ID: 001)\nWazuhSvc Service"]
-    end
+- **Wazuh Manager:** Recibe y procesa los eventos.
+- **Wazuh Indexer:** Guarda todos los logs y alertas.
+- **Wazuh Dashboard:** La interfaz web donde busco y reviso las alertas.
+- **Wazuh Agent:** Instalado en mi Windows 11 físico (`Win11-Endpoint`, ID: `001`), mandando logs del visor de eventos (`Security.evtx`).
 
-    subgraph Wazuh_XDR_Stack ["Wazuh Docker Stack (Single-Node)"]
-        B["Wazuh Manager\n(Analysis Engine & Ruleset)\nPorts: 1514 (TCP), 1515 (Auth)"]
-        C["Wazuh Indexer\n(OpenSearch Engine)\nPort: 9200 (TLS)"]
-        D["Wazuh Dashboard\n(SOC Triage UI)\nPort: 443 (HTTPS)"]
-    end
-
-    A -- "Encrypted Telemetry (Port 1514/TCP)" --> B
-    B -- "Filebeat (JSON Alerts)" --> C
-    D -- "Query / Visualizations" --> C
-```
-
-### Componentes y Especificaciones Técnicas:
-* **Wazuh Manager:** Motor de decodificación y análisis de reglas correlacionadas en tiempo real.
-* **Wazuh Indexer:** Motor de almacenamiento y búsqueda NoSQL basado en OpenSearch, con políticas de retención e indexación `wazuh-alerts-*`.
-* **Wazuh Dashboard:** Consola de monitoreo, consulta DQL (*Dashboard Query Language*), threat hunting y visualización de eventos.
-* **Wazuh Agent (`Win11-Endpoint`):** Servicio nativo `WazuhSvc` con recolección de `eventchannel`, auditoría de procesos y sockets.
+Hice dos scripts en PowerShell para no tener que prender y apagar todo a mano:
+- `lab-up.ps1`: Configura la memoria en WSL2, levanta los contenedores en Docker y arranca el servicio del agente.
+- `lab-down.ps1`: Detiene los contenedores y el agente sin perder datos.
 
 ---
 
-## 📸 Evidencias de Despliegue y Operación en Vivo
+## Problemas que tuve y cómo los arreglé
 
-### 1. Despliegue y Estado del Agente Endpoint (`Win11-Endpoint`)
-Monitoreo activo del agente físico en Windows 11 enlazado al clúster Wazuh:
-![Estado Activo del Agente](img/01_agent_active.jpg)
-* **ID:** `001` | **Estado:** `Active` | **IP:** `127.0.0.1` | **Cluster Node:** `node01`
-* **Inventario de Sistema:** Recolección de hardware, núcleos, memoria y sistema operativo (`Microsoft Windows 11 Pro for Workstations`).
+Montar esto no me salió a la primera. Me topé con varias broncas que tuve que investigar y solucionar:
 
----
-
-### 2. Triage de Eventos de Seguridad: Detección de Accesos Fallidos (`Event ID 4625`)
-Análisis de eventos de autenticación sospechosos simulados en el endpoint:
-![Triage de Eventos en Threat Hunting](img/02_threat_hunting_events.png)
-* **Regla disparada:** `Rule ID 60122` (Nivel 5) — *Logon Failure - Unknown user or bad password*.
-* **Mapeo Windows EventChannel:** Correlación directa con el **Event ID 4625** de la bitácora `Security.evtx`.
-* **Flujo de Triage SOC N1:** Identificación del activo (`Win11-Endpoint`), timestamp exacto, usuario objetivo y origen de la solicitud para descarte de error humano frente a patrones automatizados de fuerza bruta.
+1. **El Indexer no levantaba por vm.max_map_count:** Se caía al arrancar porque OpenSearch necesita más memoria virtual en el kernel de Linux. Lo solucioné subiendo `vm.max_map_count` a `262144` en WSL2 antes de iniciar Docker.
+2. **El agente salía en Disconnected:** No conectaba con el Manager porque en el archivo `ossec.conf` venía configurada otra dirección. Lo arreglé con un script que lo enlaza directo al host local.
+3. **Docker me comía toda la RAM:** El proceso `vmmem` de WSL2 se quedaba con casi toda la memoria de mi PC aun deteniendo los contenedores. Por eso en `lab-down.ps1` metí un `wsl --shutdown` al final para liberar la RAM de golpe cuando termino de practicar.
 
 ---
 
-### 3. Evaluación de Hardening y Cumplimiento CIS Benchmark (SCA)
-Auditoría continua de configuración de seguridad para reducción de superficie de ataque:
-![Evaluación CIS Benchmark en SCA](img/03_cis_hardening_sca.jpg)
-* **Benchmark:** *CIS Microsoft Windows 11 Enterprise Benchmark v1.0.0*.
-* **Score de Seguridad:** Evaluación de 395 verificaciones técnicas (132 aprobadas, 255 reprobadas).
-* **Controles Clave Auditados:** Directivas de historial de contraseñas (`26000`), longitud mínima de contraseña (`26003`) y complejidad de políticas locales de cuentas.
+## Qué detecté
+
+### 1. Intentos de acceso fallidos
+Hice pruebas metiendo contraseñas y usuarios incorrectos a propósito en mi máquina:
+- **Evento de Windows:** `Event ID 4625` en `Security.evtx`.
+- **Regla disparada en Wazuh:** `Rule 60122` (Nivel 5 - *Logon Failure*).
+- **Lo que analicé:** El usuario afectado, la hora exacta y el origen para distinguir entre una persona que se equivocó de contraseña y un ataque repetitivo.
+
+![Triage de Eventos](img/02_threat_hunting_events.png)
+
+### 2. Auditoría de seguridad (CIS Benchmark)
+Le pasé el módulo SCA a mi Windows 11 usando la guía de CIS Benchmark:
+- **Total de pruebas:** 395 verificaciones.
+- **Aprobadas:** 132.
+- **Reprobadas:** 255.
+Me sirvió para ver que Windows por defecto trae muchas políticas débiles, por ejemplo en la longitud mínima y el historial de contraseñas.
+
+![Evaluación CIS Benchmark](img/03_cis_hardening_sca.jpg)
+
+### 3. Mapeo con MITRE ATT&CK
+Wazuh fue clasificando eventos de mi equipo con tácticas y técnicas de MITRE:
+- `T1484` (Modificación de directivas o privilegios especiales).
+- `T1098` (Manipulación de cuentas de usuario).
+- `T1531` (Fallas de acceso e impacto en cuentas).
+
+![Eventos en MITRE](img/04_mitre_attack_events.jpg)
 
 ---
 
-### 4. Mapeo Automático de Telemetría a MITRE ATT&CK
-Correlación de eventos del sistema con tácticas y técnicas adversarias:
-![Mapeo de Eventos en MITRE ATT&CK](img/04_mitre_attack_events.jpg)
-* **Tácticas Identificadas:** *Defense Evasion*, *Privilege Escalation*, *Persistence*, *Impact*.
-* **Técnicas Mapeadas:**
-  * `T1484` (*Domain Policy Modification / Special Privileges assigned*).
-  * `T1098` (*Account Manipulation / User account changed*).
-  * `T1531` (*Account Access Removal / Logon failure impact*).
+## Qué aprendí
 
----
-
-## 🚀 Flujo de Automatización del Laboratorio (CI/CD y Scripts)
-
-Para evitar consumo innecesario de recursos del sistema cuando no se realizan ejercicios de detección, el laboratorio cuenta con scripts de automatización en PowerShell:
-
-* `lab-up.ps1`: 
-  1. Validación de condiciones de memoria del sistema.
-  2. Inicialización de Docker Desktop y configuración del parámetro de kernel `vm.max_map_count=262144` en WSL2.
-  3. Despliegue orquestado con `docker compose up -d`.
-  4. Auto-reparación del archivo `ossec.conf` del agente hacia `127.0.0.1` e inicio automático del servicio `WazuhSvc`.
-* `lab-down.ps1`:
-  1. Detención limpia de contenedores (`docker compose stop`, preservando los volúmenes de OpenSearch y alertas históricas).
-  2. Apagado ordenado del servicio `WazuhSvc`.
-  3. `wsl --shutdown` para liberar instantáneamente toda la memoria RAM (`vmmem`).
-
----
-
-## 📈 Habilidades Prácticas Desarrolladas (SOC N1 Competencies)
-
-* **Triage de Alertas:** Filtrado y análisis de falsos positivos frente a verdaderos positivos mediante correlación temporal y análisis de procesos.
-* **Sintaxis de Búsqueda:** Consultas estructuradas mediante DQL y OpenSearch Dashboards para hunting reactivo de eventos.
-* **Evaluación Preventiva:** Auditoría basada en CIS Benchmarks para emisión de recomendaciones de remediación a los equipos de infraestructura.
-* **Documentación Técnica:** Registro de incidentes siguiendo el estándar de las 5 W (*Who, What, When, Where, Why*) listo para escalamiento a nivel 2.
+- A moverme en la consola de Wazuh Dashboard buscando logs y filtrando alertas reales.
+- Cómo se ve reflejado un `Event ID 4625` de Windows en las reglas de un SIEM.
+- A resolver broncas reales de sistema (WSL2, consumo de RAM, configuración de red local) para que un lab funcione de verdad.
