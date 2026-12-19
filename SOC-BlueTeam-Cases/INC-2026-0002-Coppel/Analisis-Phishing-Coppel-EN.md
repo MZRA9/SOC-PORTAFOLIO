@@ -25,7 +25,7 @@ A credential harvesting campaign was detected impersonating Coppel, a major Mexi
 | **Display Name** | Enviado por Coppel |
 | **Real FROM** | `sqzjpqf[@]xswrhvb.handala.com[.]ng` |
 | **Return-Path** | `sqzjpqf[@]xswrhvb.handala.com[.]ng` |
-| **Recipient** | `Maupig06[@]gmail.com` |
+| **Recipient** | `recipient[@]gmail.com` (redacted) |
 | **Subject** | Crítico: Verifica Tus Datos Ahora |
 | **Delivery Vector** | Email (Gmail / Google) |
 
