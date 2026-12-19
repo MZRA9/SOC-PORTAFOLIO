@@ -25,7 +25,7 @@ Se detectó una campaña de phishing que suplanta la identidad de Coppel. El asu
 | **Display Name** | Enviado por Coppel |
 | **FROM (Real)** | `sqzjpqf[@]xswrhvb.handala.com[.]ng` |
 | **Return-Path** | `sqzjpqf[@]xswrhvb.handala.com[.]ng` |
-| **Destinatario** | `Maupig06[@]gmail.com` |
+| **Destinatario** | `destinatario[@]gmail.com` (redactado) |
 | **Asunto** | Crítico: Verifica Tus Datos Ahora |
 | **Vector de Entrega** | Email (Gmail / Google) |
 
